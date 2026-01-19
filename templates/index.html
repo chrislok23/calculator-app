@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="btn clear" data-action="clear">C</button>
+            <button class="btn operator" data-action="operator" data-value="/">÷</button>
+            <button class="btn operator" data-action="operator" data-value="*">×</button>
+            <button class="btn operator" data-action="backspace">⌫</button>
+
+            <button class="btn number" data-action="number" data-value="7">7</button>
+            <button class="btn number" data-action="number" data-value="8">8</button>
+            <button class="btn number" data-action="number" data-value="9">9</button>
+            <button class="btn operator" data-action="operator" data-value="-">-</button>
+
+            <button class="btn number" data-action="number" data-value="4">4</button>
+            <button class="btn number" data-action="number" data-value="5">5</button>
+            <button class="btn number" data-action="number" data-value="6">6</button>
+            <button class="btn operator" data-action="operator" data-value="+">+</button>
+
+            <button class="btn number" data-action="number" data-value="1">1</button>
+            <button class="btn number" data-action="number" data-value="2">2</button>
+            <button class="btn number" data-action="number" data-value="3">3</button>
+            <button class="btn equals" data-action="equals">=</button>
+
+            <button class="btn number zero" data-action="number" data-value="0">0</button>
+            <button class="btn number" data-action="number" data-value=".">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        let currentValue = '0';
+        let previousValue = '';
+        let operator = null;
+        let waitingForNewValue = false;
+
+        function updateDisplay() {
+            display.textContent = currentValue;
+        }
+
+        function handleNumber(value) {
+            if (waitingForNewValue) {
+                currentValue = value;
+                waitingForNewValue = false;
+            } else {
+                if (value === '.' && currentValue.includes('.')) {
+                    return;
+                }
+                currentValue = currentValue === '0' && value !== '.'
+                    ? value
+                    : currentValue + value;
+            }
+            updateDisplay();
+        }
+
+        function handleOperator(op) {
+            const value = parseFloat(currentValue);
+
+            if (previousValue !== '' && operator && !waitingForNewValue) {
+                const result = calculate(parseFloat(previousValue), value, operator);
+                currentValue = String(result);
+                previousValue = currentValue;
+                updateDisplay();
+            } else {
+                previousValue = currentValue;
+            }
+
+            operator = op;
+            waitingForNewValue = true;
+        }
+
+        function calculate(a, b, op) {
+            switch (op) {
+                case '+': return a + b;
+                case '-': return a - b;
+                case '*': return a * b;
+                case '/': return b !== 0 ? a / b : 'Error';
+                default: return b;
+            }
+        }
+
+        function handleEquals() {
+            if (operator && previousValue !== '') {
+                const result = calculate(
+                    parseFloat(previousValue),
+                    parseFloat(currentValue),
+                    operator
+                );
+                currentValue = String(result);
+                previousValue = '';
+                operator = null;
+                waitingForNewValue = true;
+                updateDisplay();
+            }
+        }
+
+        function handleClear() {
+            currentValue = '0';
+            previousValue = '';
+            operator = null;
+            waitingForNewValue = false;
+            updateDisplay();
+        }
+
+        function handleBackspace() {
+            if (currentValue.length > 1) {
+                currentValue = currentValue.slice(0, -1);
+            } else {
+                currentValue = '0';
+            }
+            updateDisplay();
+        }
+
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const action = button.dataset.action;
+                const value = button.dataset.value;
+
+                switch (action) {
+                    case 'number':
+                        handleNumber(value);
+                        break;
+                    case 'operator':
+                        handleOperator(value);
+                        break;
+                    case 'equals':
+                        handleEquals();
+                        break;
+                    case 'clear':
+                        handleClear();
+                        break;
+                    case 'backspace':
+                        handleBackspace();
+                        break;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
